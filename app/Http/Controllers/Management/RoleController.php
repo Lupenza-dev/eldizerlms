@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Management\Menu;
 use App\Services\MenuService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -109,8 +111,18 @@ class RoleController extends Controller
             }
         }
 
-        $role->menus()->sync($ids->unique()->values()->all());
-        MenuService::flush();
+        try {
+            DB::transaction(fn () => $role->menus()->sync($ids->unique()->values()->all()));
+            MenuService::flush();
+        } catch (\Throwable $e) {
+            Log::error("Role menu sync failed for {$role->name}: " . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update menus.',
+                'debug'   => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
+        }
 
         return response()->json([
             'success' => true,

@@ -405,7 +405,11 @@ class PaymentController extends Controller
 
     public function customerLoansMandates()
     {
-        $payments = CustomerMandate::with('customer', 'loanApplication')->orderBy('created_at', 'desc')->get();
+        $isAgent  = Auth::user()->hasRole('Agent');
+        $payments = CustomerMandate::with('customer', 'loanApplication')
+            ->when($isAgent, fn ($q) => $q->whereHas('loanApplication', fn ($l) => $l->where('loan_type', 2))) // Agents only see Pay Later
+            ->orderBy('created_at', 'desc')
+            ->get();
         return view('payments.customer_loans_mandates', compact('payments'));
     }
 

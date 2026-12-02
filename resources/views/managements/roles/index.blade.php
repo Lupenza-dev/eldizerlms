@@ -123,6 +123,21 @@
         const baseUrl = "{{ url('roles') }}/";
         let roleId = null;
 
+        // fetch wrapper that surfaces the real server error instead of a JSON parse failure.
+        async function send(url, options) {
+            const res = await fetch(url, Object.assign({
+                headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            }, options));
+            if (res.status === 419) throw new Error('Session expired. Please reload the page.');
+            if (!(res.headers.get('content-type') || '').includes('application/json')) {
+                throw new Error(`Server returned ${res.status}. Check the Network tab.`);
+            }
+            const data = await res.json();
+            if (res.status === 422 && data.errors) throw new Error(Object.values(data.errors).flat().join(' '));
+            if (!res.ok || data.success === false) throw new Error(data.debug || data.message || 'An error occurred');
+            return data;
+        }
+
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
         function render(nodes, assigned, depth) {
@@ -162,14 +177,13 @@
             treeDiv.innerHTML = '<div class="text-center text-muted py-4"><i class="bx bx-loader bx-spin"></i> Loading...</div>';
             modal.show();
             try {
-                const res  = await fetch(baseUrl + roleId + '/menus', { headers: { 'Accept': 'application/json' } });
-                const data = await res.json();
+                const data = await send(baseUrl + roleId + '/menus', {});
                 document.getElementById('role_menus_name').textContent = data.role;
                 treeDiv.innerHTML = data.tree.length
                     ? render(data.tree, data.assigned, 0)
                     : '<div class="text-muted">No menus defined yet. Seed them with <code>php artisan db:seed --class=MenuSeeder</code>.</div>';
             } catch (err) {
-                treeDiv.innerHTML = '<div class="alert alert-danger">Failed to load menus.</div>';
+                treeDiv.innerHTML = `<div class="alert alert-danger">Failed to load menus: ${esc(err.message)}</div>`;
             }
         }));
 
@@ -180,12 +194,7 @@
             body.append('_method', 'PUT');
             treeDiv.querySelectorAll('.menu-check:checked').forEach(c => body.append('menu_ids[]', c.value));
             try {
-                const res  = await fetch(baseUrl + roleId + '/menus', {
-                    method: 'POST', body,
-                    headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-                });
-                const data = await res.json();
-                if (!res.ok || !data.success) throw new Error(data.message || 'Failed to save');
+                const data = await send(baseUrl + roleId + '/menus', { method: 'POST', body });
                 alert.innerHTML = `<div class="alert alert-success mb-0">${esc(data.message)}</div>`;
                 setTimeout(() => location.reload(), 700);
             } catch (err) {
