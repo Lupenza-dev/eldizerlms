@@ -21,11 +21,13 @@ class DashboardController extends Controller
         $filter   =Auth::user()->hasRole('Agent') ? true : false;
         $loan_applications =LoanApplication::where('level','!=','Canceled')
                             ->when($filter,function($query){
-                                $query->where('college_id',getCollegeId());
+                                $query->where('college_id',getCollegeId())
+                                      ->where('loan_type',2); // Agents only see Pay Later
                             })
                             ->get();
         $loan_contracts =LoanContract::when($filter,function($query){
-                            $query->where('college_id',getCollegeId());
+                            $query->where('college_id',getCollegeId())
+                                  ->where('loan_type',2); // Agents only see Pay Later
                         })
         ->get();
         return view('dashboards.admin',compact('loan_applications','loan_contracts'));

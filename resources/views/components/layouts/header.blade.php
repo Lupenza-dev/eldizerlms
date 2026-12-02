@@ -175,7 +175,7 @@
                     <span style="font-size: 40px; color: #272F3B" class="bx bx-user-circle"></span>
                     <div class="user-info">
                         <p class="user-name mb-0">{{ Auth::user()->name}}</p>
-                        <p class="designattion mb-0">Admin</p>
+                        <p class="designattion mb-0">{{ Auth::user()->getRoleNames()->implode(', ') ?: 'No role' }}</p>
                     </div>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
