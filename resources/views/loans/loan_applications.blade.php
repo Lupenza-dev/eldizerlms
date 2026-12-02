@@ -90,7 +90,33 @@
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Student Reg ID</label>
                         <input type="text" name="student_reg_id" class="form-control rounded-lg text-sm" value="{{ $requests['student_reg_id'] ?? null}}">
                     </div>
-                    <div class="flex items-end justify-end gap-2">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Customer Type</label>
+                        <select name="customer_type" class="form-control rounded-lg text-sm">
+                            <option value="">All Types</option>
+                            <option value="1" {{ ($requests['customer_type'] ?? null) == 1 ? 'selected' : '' }}>Student</option>
+                            <option value="2" {{ ($requests['customer_type'] ?? null) == 2 ? 'selected' : '' }}>Intern</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Loan Product</label>
+                        <select name="loan_type" class="form-control rounded-lg text-sm">
+                            @if (auth()->user()->hasRole('Agent'))
+                            <option value="2" selected>Pay Later</option>
+                            @else
+                            <option value="">All Products</option>
+                            <option value="1" {{ ($requests['loan_type'] ?? null) == 1 ? 'selected' : '' }}>Cash</option>
+                            <option value="2" {{ ($requests['loan_type'] ?? null) == 2 ? 'selected' : '' }}>Pay Later</option>
+                            <option value="3" {{ ($requests['loan_type'] ?? null) == 3 ? 'selected' : '' }}>Eco Water</option>
+                            @endif
+                        </select>
+                    </div>
+                    @isset($search_route)
+                    <input type="hidden" name="waiting_mandate" value="1">
+                    @endisset
+                    <div class="lg:col-span-2 flex items-end justify-end gap-2">
                         <button class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors" formaction="{{ $search_route ?? route('loan.applications')}}" type="submit">
                             <i class="bx bx-search"></i> Search
                         </button>

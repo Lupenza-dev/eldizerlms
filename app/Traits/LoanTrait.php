@@ -93,10 +93,12 @@ trait LoanTrait
         }
     }
 
-    public function exportLoanApplicationReport($loans){
-        return (new FastExcel($this->loanGenerator($loans)))->download('LoanApplicationReport.xlsx',function($loan){
-            
-            return [
+    public function exportLoanApplicationReport($loans, $customerType = null){
+        ob_start();
+        return (new FastExcel($this->loanGenerator($loans)))->download('LoanApplicationReport.xlsx',function($loan) use ($customerType){
+
+            // ═══ Common columns (kila customer) ═══
+            $row = [
             'Full name'      =>ucwords($loan->customer?->first_name.' '.$loan->customer?->middle_name.' '.$loan->customer?->last_name),
             'Other Name'     =>ucwords($loan->customer?->other_name),
             'Phone Number'   =>$loan->customer?->phone_number,
@@ -104,28 +106,59 @@ trait LoanTrait
             'ID Number'      =>$loan->customer?->id_number,
             'DOB'            =>$loan->customer?->dob,
             'Email'          =>$loan->customer?->email,
+            'Customer Type'  =>$loan->customer?->customer_reg_type,
+            'Loan Product'   =>$this->loanProductName($loan->loan_type),
             'Region'         =>$loan->customer?->region?->name,
             'District'       =>$loan->customer?->district?->name,
             'Ward'           =>$loan->customer?->ward?->name,
             'Street'         =>$loan->customer?->street,
             'Residence Since'     =>$loan->customer?->resident_since,
+            ];
+
+            // ═══ Student columns ═══
+            $studentColumns = [
             'College'             =>$loan->college?->name,
             'College Location'    =>$loan->college?->location,
             'Student Study Year'  =>$loan->customer?->student?->study_year,
             'Student Reg ID'      =>$loan->customer?->student?->student_reg_id,
             'Student Course'      =>$loan->customer?->student?->course,
             'HESLB Status'        =>$loan->customer?->student?->heslb_status,
-            'Loan Start Date'     =>date('d-M-Y',strtotime($loan->created_at)),
-            'Request Amount'      =>$loan->amount,
-            'Total Loan Amount'      =>$loan->loan_amount,
-            'Plan'                   =>$loan->plan,
-            'Installment Amount'     =>$loan->installment_amount,
-            'Interest Rate'          =>$loan->interest_rate,
-            'Interest Rate'          =>$loan->interest_amount,
-            'Fees Amount'            =>$loan->fees_amount,
-            'Status'                 =>$loan->level,
-            'Loan Code'              =>$loan->loan_code,
             ];
+
+            // ═══ Intern columns ═══
+            $internColumns = [
+            'Hospital'            =>$loan->customer?->intern?->hospital?->name,
+            'Professional'        =>$loan->customer?->intern?->professional,
+            'Intern Start Date'   =>$loan->customer?->intern?->start_date,
+            'Intern End Date'     =>$loan->customer?->intern?->end_date,
+            ];
+
+            // ═══ Loan columns ═══
+            $loanColumns = [
+            'Customer Bank'           =>$loan->customer_bank_detail?->bank_name,
+            'Customer Account Number' =>$loan->customer_bank_detail?->account_number,
+            'Loan Start Date'         =>date('d-M-Y',strtotime($loan->created_at)),
+            'Request Amount'          =>$loan->amount,
+            'Total Loan Amount'       =>$loan->loan_amount,
+            'Plan'                    =>$loan->plan,
+            'Installment Amount'      =>$loan->installment_amount,
+            'Interest Rate'           =>$loan->interest_rate,
+            'Interest Amount'         =>$loan->interest_amount,
+            'Fees Amount'             =>$loan->fees_amount,
+            'Status'                  =>$loan->level,
+            'Loan Code'               =>$loan->loan_code,
+            ];
+
+            // ═══ Chagua columns kulingana na filter ═══
+            if ($customerType == 1) {
+                return array_merge($row, $studentColumns, $loanColumns);
+            }
+
+            if ($customerType == 2) {
+                return array_merge($row, $internColumns, $loanColumns);
+            }
+
+            return array_merge($row, $studentColumns, $internColumns, $loanColumns);
         });
     }
 }

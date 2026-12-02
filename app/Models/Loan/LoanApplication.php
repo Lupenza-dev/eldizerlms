@@ -52,6 +52,7 @@ class LoanApplication extends Model
         $end_date          =$request['application_end_date'] ?? null;
         $college_id        =$request['college_id'] ?? null;
         $contract_status   =$request['status'] ?? null;
+        $loan_type         =$request['loan_type'] ?? null;
     
         return $query->when($start_date,function($query) use ($start_date,$end_date){
             if ($start_date != null || $end_date != null) {
@@ -70,6 +71,9 @@ class LoanApplication extends Model
             })
             ->when($college_id,function($query) use ($college_id){
                 $query->where('college_id',$college_id);
+            })
+            ->when($loan_type,function($query) use ($loan_type){
+                $query->where('loan_type',$loan_type);
             });
            
            
