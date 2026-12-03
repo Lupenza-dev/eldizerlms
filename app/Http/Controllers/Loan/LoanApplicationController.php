@@ -372,22 +372,32 @@ class LoanApplicationController extends Controller
     public function generateExcelReport(Request $request)
     {
         $requests  = $request->all();
-        $loans = LoanApplication::with('customer', 'customer.student', 'college', 'customer.region', 'customer.district', 'customer.ward')
+        $filter    = Auth::user()->hasRole('Agent');
+        $loans = LoanApplication::with('customer', 'customer.student', 'customer.intern.hospital', 'college', 'customer.region', 'customer.district', 'customer.ward', 'customer_bank_detail')
             ->where('level', '!=', 'Canceled')
             ->where('level', '!=', 'GRANTED')
             ->where('level', '!=', 'CLOSED')
+            ->when($requests['waiting_mandate'] ?? null, fn ($query) => $query->where('is_mandate_sent', false))
             ->whereHas('customer', function ($query) use ($requests) {
                 $query->withfilters($requests);
             })
-            ->whereHas('customer.student', function ($query) use ($requests) {
-                $query->withfilters($requests);
+            ->where(function ($query) use ($requests, $filter) {
+                $query->whereDoesntHave('customer.student')
+                    ->orWhereHas('customer.student', function ($subQuery) use ($requests, $filter) {
+                        $subQuery->withfilters($requests);
+                        if ($filter) {
+                            $subQuery->where('college_id', getCollegeId());
+                        }
+                    });
             })
             ->when($requests, function ($query) use ($requests) {
                 $query->withfilters($requests);
             })
+            ->when($filter, fn ($query) => $query->where('loan_type', 2)) // Agents only see Pay Later
+            ->latest()
             ->cursor();
 
-        return self::exportLoanApplicationReport($loans);
+        return self::exportLoanApplicationReport($loans, $requests['customer_type'] ?? null);
     }
 
     public function profile($uuid)
