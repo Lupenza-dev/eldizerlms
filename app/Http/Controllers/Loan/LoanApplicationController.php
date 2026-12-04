@@ -52,7 +52,7 @@ class LoanApplicationController extends Controller
                     ->orWhereHas('customer.student', function ($subQuery) use ($requests, $filter) {
                         $subQuery->withfilters($requests);
                         if ($filter) {
-                            $subQuery->where('college_id', getCollegeId());
+                            $subQuery->whereIn('college_id', getCollegeIds());
                         }
                     });
             })
@@ -198,7 +198,7 @@ class LoanApplicationController extends Controller
                     ->orWhereHas('customer.student', function ($subQuery) use ($requests, $filter) {
                         $subQuery->withfilters($requests);
                         if ($filter) {
-                            $subQuery->where('college_id', getCollegeId());
+                            $subQuery->whereIn('college_id', getCollegeIds());
                         }
                     });
             })
@@ -386,7 +386,7 @@ class LoanApplicationController extends Controller
                     ->orWhereHas('customer.student', function ($subQuery) use ($requests, $filter) {
                         $subQuery->withfilters($requests);
                         if ($filter) {
-                            $subQuery->where('college_id', getCollegeId());
+                            $subQuery->whereIn('college_id', getCollegeIds());
                         }
                     });
             })

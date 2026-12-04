@@ -21,12 +21,12 @@ class DashboardController extends Controller
         $filter   =Auth::user()->hasRole('Agent') ? true : false;
         $loan_applications =LoanApplication::where('level','!=','Canceled')
                             ->when($filter,function($query){
-                                $query->where('college_id',getCollegeId())
+                                $query->whereIn('college_id',getCollegeIds())
                                       ->where('loan_type',2); // Agents only see Pay Later
                             })
                             ->get();
         $loan_contracts =LoanContract::when($filter,function($query){
-                            $query->where('college_id',getCollegeId())
+                            $query->whereIn('college_id',getCollegeIds())
                                   ->where('loan_type',2); // Agents only see Pay Later
                         })
         ->get();
@@ -90,7 +90,7 @@ class DashboardController extends Controller
                          whereYear( 'created_at', date( 'Y' ) )
                         ->where('level','GRANTED')
                         ->when($filter,function($query){
-                            $query->where('college_id',getCollegeId());
+                            $query->whereIn('college_id',getCollegeIds());
                         })
                         ->selectRaw('COUNT(id) as count, YEAR(created_at) year,MONTH(created_at) month ' )
                         ->groupBy('year', 'month' )
@@ -133,7 +133,7 @@ class DashboardController extends Controller
                         whereYear( 'created_at', date( 'Y' ) )
                         ->whereIn('level',['Rejected by Agent','Rejected by Admin'])
                         ->when($filter,function($query){
-                            $query->where('college_id',getCollegeId());
+                            $query->whereIn('college_id',getCollegeIds());
                         })
                         ->selectRaw('COUNT(id) as count, YEAR(created_at) year,MONTH(created_at) month ')
                         ->groupBy('year','month' )
@@ -175,7 +175,7 @@ class DashboardController extends Controller
                         whereYear( 'start_date', 2021 )
                         //->where('status','Rejected')
                         ->when($filter,function($query){
-                            $query->where('college_id',getCollegeId());
+                            $query->whereIn('college_id',getCollegeIds());
                         })
                         ->selectRaw('COUNT(id) as count, YEAR(start_date) year,MONTH(start_date) month ')
                         ->groupBy('year','month' )

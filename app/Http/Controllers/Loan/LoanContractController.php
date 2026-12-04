@@ -45,7 +45,7 @@ class LoanContractController extends Controller
                 });
             })
             ->when($filter, function ($query) {
-                $query->where('college_id', getCollegeId());
+                $query->whereIn('college_id', getCollegeIds());
             })
             ->get();
         $universities = College::latest()->get();
@@ -95,7 +95,7 @@ class LoanContractController extends Controller
                 });
             })
             ->when($filter, function ($query) {
-                $query->where('college_id', getCollegeId());
+                $query->whereIn('college_id', getCollegeIds());
             })
             ->cursor();
 
