@@ -36,7 +36,7 @@ class Student extends Model
                     $query->where('college_id',$college_id);
                 })
                 ->when($filter,function($query){
-                    $query->where('college_id',5);
+                    $query->whereIn('college_id',getCollegeIds());
                 });
     }
 

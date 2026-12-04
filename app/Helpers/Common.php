@@ -33,9 +33,18 @@ if (!function_exists('greeting')) {
     }
 }
 
+if (!function_exists('getCollegeIds')) {
+    /**
+     * All college ids the logged-in agent is assigned to (agent_college pivot).
+     */
+    function getCollegeIds(): array {
+        return Auth::user()?->agent?->colleges()->pluck('colleges.id')->all() ?? [];
+    }
+}
+
 if (!function_exists('getCollegeId')) {
     function getCollegeId(){
-        return Auth::user()->agent?->college_id;
+        return getCollegeIds()[0] ?? null;
     }
     # code...
 }
