@@ -107,6 +107,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Method</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Channel</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Remark</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -148,6 +149,15 @@
                                     <span class="inline-block max-w-[140px] truncate" title="{{ $payment->remarks ?? 'N/A' }}">
                                         {{ $payment->remarks ?? 'N/A' }}
                                     </span>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    @if ($payment->receipt)
+                                        <a href="{{ asset('storage/' . $payment->receipt) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="bx bx-receipt"></i> View Receipt
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-slate-400">-</span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

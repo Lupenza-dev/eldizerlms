@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Storage;
 
 class LoanApplicationController extends Controller
 {
@@ -76,12 +77,23 @@ class LoanApplicationController extends Controller
 
     public function confirmMandate(Request $request)
     {
+        $loanApplication = LoanApplication::with('customer')->where('uuid', $request->loan_uuid)->first();
+        $isStudent = (int) $loanApplication?->customer?->customer_type === 1;
+
         $valid = $this->validate($request, [
-            'loan_uuid'  => 'required',
-            'created_at' => 'required|date',
+            'loan_uuid'       => 'required',
+            'created_at'      => 'required|date',
+            'helb_screenshot' => [$isStudent ? 'required' : 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+        ], [
+            'helb_screenshot.required' => 'HELB screenshot is required for student customers',
         ]);
 
-        $loanApplication = LoanApplication::where('uuid', $valid['loan_uuid'])->first();
+        if (!$loanApplication) {
+            return response()->json([
+                'success' => false,
+                'errors'  => 'Loan application not found',
+            ], 404);
+        }
 
         // sent mandate confirmation
 
@@ -115,6 +127,14 @@ class LoanApplicationController extends Controller
                 'deduction_start_date' => $valid['created_at'],
             ];
 
+            $helb_screenshot = null;
+            if ($request->hasFile('helb_screenshot')) {
+                $file = $request->file('helb_screenshot');
+                $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
+                    . '.' . $file->getClientOriginalExtension();
+                $helb_screenshot = Storage::disk('public')->putFileAs('mandates', $file, $filename);
+            }
+
             $customer_mandate = CustomerMandate::create([
                 'customer_id' => $loanApplication->customer_id,
                 'loan_application_id' => $loanApplication->id,
@@ -139,6 +159,7 @@ class LoanApplicationController extends Controller
                         'mandate_date' => $valid['created_at'],
                         'mandate_sent_date' => now(),
                         'mandate_created_by' => auth()->id(),
+                        'helb_screenshot' => $helb_screenshot ?? $loanApplication->helb_screenshot,
                     ]);
 
                     if ($loanApplication->loan_type == 3) {
@@ -156,13 +177,19 @@ class LoanApplicationController extends Controller
                         'message' => 'Mandate Created Successfully',
                     ], 200);
                 } else {
-                    Log::error('Error Mandate creation Error: ' . $result);
+                    if ($helb_screenshot) {
+                        Storage::disk('public')->delete($helb_screenshot);
+                    }
+                    Log::error('Error Mandate creation Error: ' . json_encode($result));
                     return response()->json([
                         'success' => false,
                         'errors' => 'Error creating mandate: ' . $result['message'],
                     ], 500);
                 }
             } catch (\Throwable $th) {
+                if ($helb_screenshot && !$loanApplication->fresh()->is_mandate_sent) {
+                    Storage::disk('public')->delete($helb_screenshot);
+                }
                 Log::error('Error Mandate creation Error: ' . $th->getMessage());
                 // return ['success'=>false,'message'=>$th->getMessage()];
                 return response()->json([

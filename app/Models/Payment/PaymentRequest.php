@@ -27,6 +27,7 @@ class PaymentRequest extends Model
         'added_by',
         'remarks',
         'status',
+        'receipt',
     ];
 
     public function loan_contract()

@@ -340,7 +340,18 @@
                                 <th>Mandate Reference</th>
                                 <td>{{ $loan->customer_mandate?->mandate_reference }}</td>
                             </tr>
-                          
+                            <tr>
+                                <th>HELB Screenshot</th>
+                                <td colspan="3">
+                                    @if ($loan->helb_screenshot)
+                                        <a href="{{ asset('storage/' . $loan->helb_screenshot) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="bx bx-image"></i> View HELB Screenshot
+                                        </a>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>

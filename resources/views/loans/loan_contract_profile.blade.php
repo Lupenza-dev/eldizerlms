@@ -623,6 +623,7 @@
                                                     <th>Method</th>
                                                     <th>Channel</th>
                                                     <th>Remark</th>
+                                                    <th>Receipt</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -635,6 +636,15 @@
                                                         <td>{{ $item->payment_method}}</td>
                                                         <td>{{ $item->payment_channel}}</td>
                                                         <td>{{ $item->remarks ?: '-' }}</td>
+                                                        <td>
+                                                            @if ($item->receipt)
+                                                                <a href="{{ asset('storage/' . $item->receipt) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                                    <i class="bx bx-receipt"></i> View Receipt
+                                                                </a>
+                                                            @else
+                                                                -
+                                                            @endif
+                                                        </td>
                                                     </tr> 
                                                 @endforeach
                                             </tbody>
@@ -824,6 +834,10 @@
                                     </optgroup>
                                   </select>
                             </div>
+                        <div class="col-md-12">
+                            <label for="">Receipt <small class="text-muted">(PDF, JPG, PNG - max 5MB)</small></label>
+                            <input type="file" class="form-control" name="receipt" accept=".pdf,.jpg,.jpeg,.png" required>
+                        </div>
                         <div class="col-md-12" id="approve_alert" style="margin-top: 10px">
 
                         </div>
