@@ -15,7 +15,7 @@ class PermissionSeeder extends Seeder
         'view dashboard', 'view customers', 'view loans', 'view payments',
         'manage mobile app', 'manage devices', 'manage universities',
         'manage hospitals', 'manage beneficiaries', 'manage agents',
-        'manage users', 'manage roles', 'manage loan products', 'manage menus',
+        'manage users', 'manage roles', 'manage loan products', 'manage menus', 'manage mandate partners',
 
         // Users
         'create users', 'edit users', 'delete users', 'change users status',
@@ -57,6 +57,9 @@ class PermissionSeeder extends Seeder
         'verify mandate otp', 'nmb transact',
         // Payment requests
         'view payment requests', 'approve payment requests', 'reject payment requests',
+        // Mandate partners
+        'create mandate partners', 'edit mandate partners', 'delete mandate partners',
+        'change mandate partners status',
     ];
 
     /**

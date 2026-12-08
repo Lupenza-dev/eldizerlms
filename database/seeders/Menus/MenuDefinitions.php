@@ -44,7 +44,7 @@ class MenuDefinitions
 
             self::item('system-section', 'System Management', null, 'section', children: [
                 self::item('settings', 'Settings', 'bx-cog', 'hub', 'settings.index',
-                    'settings.*,devices.*,colleges.*,campuses.*,beneficaries.*,hospitals.*,professionals.*,loan-products.*,menus.*', null, children: [
+                    'settings.*,devices.*,colleges.*,campuses.*,beneficaries.*,hospitals.*,professionals.*,loan-products.*,mandate-partners.*,menus.*', null, children: [
                     self::item('devices', 'Devices', 'bx-mobile-alt', 'link', 'devices.index', 'devices.*', 'manage devices', description: 'Manage device catalogue', color: 'blue'),
                     self::item('universities', 'Universities', 'bx-building-house', 'link', 'colleges.index', 'colleges.*', 'manage universities', description: 'Manage universities', color: 'emerald'),
                     self::item('campuses', 'Campuses', 'bx-water', 'link', 'campuses.index', 'campuses.*', 'manage universities', description: 'Eco Water campuses', color: 'cyan'),
@@ -52,6 +52,7 @@ class MenuDefinitions
                     self::item('hospitals', 'Hospitals', 'bx-plus-medical', 'link', 'hospitals.index', 'hospitals.*', 'manage hospitals', description: 'Manage hospitals', color: 'rose'),
                     self::item('professionals', 'Professionals', 'bx-briefcase', 'link', 'professionals.index', 'professionals.*', null, description: 'Manage professional profiles', color: 'violet'),
                     self::item('loan-products', 'Loan Products', 'bx-package', 'link', 'loan-products.index', 'loan-products.*', 'manage loan products', description: 'Configure loan types, pricing, fees & penalty', color: 'indigo'),
+                    self::item('mandate-partners', 'Mandate Partners', 'bx-buildings', 'link', 'mandate-partners.index', 'mandate-partners.*', 'manage mandate partners', description: 'Mandate partners & cash loan limits', color: 'orange'),
                     self::item('menus', 'Menus', 'bx-menu', 'link', 'menus.index', 'menus.*', 'manage menus', description: 'Manage sidebar menus and role access', color: 'slate'),
                 ]),
                 self::item('agents', 'Agents', 'bx-user-voice', 'link', 'agents.index', 'agents.*', 'manage agents'),
