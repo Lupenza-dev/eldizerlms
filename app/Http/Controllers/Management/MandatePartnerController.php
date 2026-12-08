@@ -123,10 +123,16 @@ class MandatePartnerController extends Controller
 
     private function validated(Request $request, ?MandatePartner $partner = null): array
     {
+        $request->merge(['abbreviation' => Str::upper(trim((string) $request->input('abbreviation')))]);
+
         $data = $request->validate([
             'name' => [
                 'required', 'string', 'max:255',
                 Rule::unique('mandate_partners', 'name')->ignore($partner?->id)->whereNull('deleted_at'),
+            ],
+            'abbreviation' => [
+                'required', 'string', 'max:20', 'alpha_dash',
+                Rule::unique('mandate_partners', 'abbreviation')->ignore($partner?->id)->whereNull('deleted_at'),
             ],
             'student_max_cash_loan_amount' => 'required|numeric|min:0',
             'intern_max_cash_loan_amount'  => 'required|numeric|min:0',

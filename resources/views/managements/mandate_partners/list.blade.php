@@ -5,6 +5,7 @@
     $labelCls = 'block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5';
     $editPayload = $partners->mapWithKeys(fn ($p) => [$p->uuid => [
         'name'                         => $p->name,
+        'abbreviation'                 => $p->abbreviation,
         'student_max_cash_loan_amount' => (float) $p->student_max_cash_loan_amount,
         'intern_max_cash_loan_amount'  => (float) $p->intern_max_cash_loan_amount,
         'status'                       => $p->status,
@@ -74,10 +75,15 @@
                                             </a>
                                         @else
                                             <div class="w-10 h-10 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center text-sm font-bold shrink-0">
-                                                {{ Str::upper(Str::substr($partner->name, 0, 2)) }}
+                                                {{ Str::upper(Str::substr($partner->abbreviation ?: $partner->name, 0, 4)) }}
                                             </div>
                                         @endif
-                                        <div class="text-sm font-semibold text-slate-800">{{ $partner->name }}</div>
+                                        <div class="min-w-0">
+                                            <div class="text-sm font-semibold text-slate-800">{{ $partner->name }}</div>
+                                            @if ($partner->abbreviation)
+                                                <div class="text-xs text-slate-400">{{ $partner->abbreviation }}</div>
+                                            @endif
+                                        </div>
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-sm font-semibold text-slate-800 whitespace-nowrap">TZS {{ number_format($partner->student_max_cash_loan_amount) }}</td>
@@ -151,9 +157,13 @@
                     <input type="hidden" name="_method" id="form_method" value="POST">
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="md:col-span-2">
+                        <div>
                             <label class="{{ $labelCls }}">Name <span class="text-red-500">*</span></label>
-                            <input type="text" name="name" class="{{ $inputCls }}" placeholder="e.g. CRDB Bank" required>
+                            <input type="text" name="name" class="{{ $inputCls }}" placeholder="e.g. CRDB Bank PLC" required>
+                        </div>
+                        <div>
+                            <label class="{{ $labelCls }}">Abbreviation <span class="text-red-500">*</span></label>
+                            <input type="text" name="abbreviation" class="{{ $inputCls }} uppercase" placeholder="e.g. CRDB, NMB" maxlength="20" required>
                         </div>
                         <div>
                             <label class="{{ $labelCls }}">Student Max Cash Loan (TZS) <span class="text-red-500">*</span></label>
@@ -214,7 +224,7 @@
         const removeWrap  = document.getElementById('remove_logo_wrap');
         const removeLogo  = document.getElementById('remove_logo');
         const idleLabel   = '<i class="bx bx-save"></i> Save Partner';
-        const defaults    = { name: '', student_max_cash_loan_amount: '', intern_max_cash_loan_amount: '', status: true, logo_url: null };
+        const defaults    = { name: '', abbreviation: '', student_max_cash_loan_amount: '', intern_max_cash_loan_amount: '', status: true, logo_url: null };
         let currentLogo   = null;
 
         try {
@@ -230,6 +240,7 @@
 
         function fill(values) {
             form.querySelector('[name="name"]').value = values.name ?? '';
+            form.querySelector('[name="abbreviation"]').value = values.abbreviation ?? '';
             form.querySelector('[name="student_max_cash_loan_amount"]').value = values.student_max_cash_loan_amount ?? '';
             form.querySelector('[name="intern_max_cash_loan_amount"]').value = values.intern_max_cash_loan_amount ?? '';
             document.getElementById('partner_status').checked = !!values.status;

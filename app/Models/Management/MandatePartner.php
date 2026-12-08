@@ -12,7 +12,7 @@ class MandatePartner extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'uuid', 'name', 'status', 'student_max_cash_loan_amount',
+        'uuid', 'name', 'abbreviation', 'status', 'student_max_cash_loan_amount',
         'intern_max_cash_loan_amount', 'logo', 'created_by',
     ];
 
