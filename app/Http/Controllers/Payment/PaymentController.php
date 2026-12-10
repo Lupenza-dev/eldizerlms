@@ -19,11 +19,23 @@ use App\Services\Loan\InstallmentService;
 use Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Str;
 
 
 class PaymentController extends Controller
 {
+    /**
+     * Store an uploaded file on the public disk and return its relative path.
+     */
+    private function storeUpload($file, string $dir): string
+    {
+        $filename = time() . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME))
+            . '.' . $file->getClientOriginalExtension();
+
+        return Storage::disk('public')->putFileAs($dir, $file, $filename);
+    }
+
     public function disbursments(Request $request)
     {
         $payments = DisbursmentPayment::with('loan_contract', 'loan_contract.customer')->orderBy('payment_date', 'DESC')->get();
@@ -45,6 +57,9 @@ class PaymentController extends Controller
             'payment_method'     => 'required',
             'payment_channel'    => 'required',
             'contract_uuid'    => 'required',
+            'receipt'          => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ], [
+            'receipt.required' => 'Please attach the transaction receipt',
         ]);
 
         $check_payment = Payment::where('payment_reference', $valid_data['payment_reference'])->where('loan_contract_id', '!=', null)->first();
@@ -74,6 +89,8 @@ class PaymentController extends Controller
             ]);
         }
 
+        $payment->receipt = $this->storeUpload($request->file('receipt'), 'receipts');
+
         $installment = new InstallmentService();
         $installment_result = $installment->updateInstallment($payment);
 
@@ -96,6 +113,9 @@ class PaymentController extends Controller
             'payment_method'    => 'required|string',
             'payment_channel'   => 'required|string',
             'contract_uuid'     => 'required',
+            'receipt'           => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
+        ], [
+            'receipt.required' => 'Please attach the transaction receipt',
         ]);
 
         $loan_contract = LoanContract::with('customer')->where('uuid', $valid_data['contract_uuid'])->first();
@@ -127,6 +147,8 @@ class PaymentController extends Controller
             ], 500);
         }
 
+        $receipt_path = $this->storeUpload($request->file('receipt'), 'receipts');
+
         PaymentRequest::create([
             'uuid'              => (string) Str::orderedUuid(),
             'phone_number'      => optional($loan_contract->customer)->phone_number,
@@ -139,6 +161,7 @@ class PaymentController extends Controller
             'customer_id'       => $loan_contract->customer_id,
             'added_by'          => Auth::id(),
             'status'            => 'pending',
+            'receipt'           => $receipt_path,
         ]);
 
         return response()->json([
@@ -198,12 +221,15 @@ class PaymentController extends Controller
                 'payment_method'       => $payment_request->payment_method,
                 'payment_channel'       => $payment_request->payment_channel,
                 'payment_date'          => $payment_request->payment_date,
+                'receipt'               => $payment_request->receipt,
                 'added_by'              => Auth::user()->id,
                 'uuid'                  => (string)Str::orderedUuid(),
                 'status'                 => "Posted",
                 'loan_contract_id'      => $loan_contract->id,
                 'customer_id'           => $loan_contract->customer_id,
             ]);
+        } elseif (!$payment->receipt && $payment_request->receipt) {
+            $payment->receipt = $payment_request->receipt;
         }
 
         $installment = new InstallmentService();

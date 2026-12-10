@@ -192,9 +192,17 @@
                                                     data-customer-name="{{ $loan->customer->first_name.' '.$loan->customer->last_name }}"
                                                     data-loan-amount="{{ number_format($loan->loan_amount) }}"
                                                     data-installment-amount="{{ number_format($loan->installment_amount) }}"
-                                                    data-created-at="{{ $loan->created_at ? date('Y-m-d', strtotime($loan->created_at)) : '' }}">
+                                                    data-created-at="{{ $loan->created_at ? date('Y-m-d', strtotime($loan->created_at)) : '' }}"
+                                                    data-is-student="{{ (int) $loan->customer?->customer_type === 1 ? 1 : 0 }}">
                                                     <i class='bx bx-check me-2'></i> Confirm Mandate
                                                 </button>
+                                            </li>
+                                            @endif
+                                            @if ($loan->helb_screenshot)
+                                            <li>
+                                                <a class="dropdown-item" href="{{ asset('storage/' . $loan->helb_screenshot) }}" target="_blank">
+                                                    <i class='bx bx-image me-2'></i> View HELB Screenshot
+                                                </a>
                                             </li>
                                             @endif
                                         </ul>
@@ -245,6 +253,10 @@
                         <div class="col-md-12">
                             <label class="form-label">Created At <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="created_at" id="mandate_created_at" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">HELB Screenshot <span class="text-danger d-none" id="helb_required_star">*</span> <small class="text-muted">(PDF, JPG, PNG - max 5MB)</small></label>
+                            <input type="file" class="form-control" name="helb_screenshot" id="mandate_helb_screenshot" accept=".pdf,.jpg,.jpeg,.png">
                         </div>
                     </div>
                     <div class="col-md-12" id="confirm_mandate_alert" style="margin-top: 10px"></div>
@@ -753,6 +765,9 @@ $(document).ready(function () {
         $('#mandate_loan_amount').val(this.dataset.loanAmount);
         $('#mandate_installment_amount').val(this.dataset.installmentAmount);
         $('#mandate_created_at').val(this.dataset.createdAt);
+        var isStudent = this.dataset.isStudent === '1';
+        $('#mandate_helb_screenshot').val('').prop('required', isStudent);
+        $('#helb_required_star').toggleClass('d-none', !isStudent);
         $('#confirm_mandate_alert').html('');
     });
 

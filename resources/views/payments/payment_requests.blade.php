@@ -52,6 +52,7 @@
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Channel</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Added By</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Remark</th>
+                                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Receipt</th>
                                 <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Status</th>
                                 @if ($canAct)
                                     <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap">Action</th>
@@ -92,6 +93,15 @@
                                     <span class="inline-block max-w-[180px] truncate" title="{{ $item->remarks ?? 'N/A' }}">
                                         {{ $item->remarks ?? 'N/A' }}
                                     </span>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    @if ($item->receipt)
+                                        <a href="{{ asset('storage/' . $item->receipt) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            <i class="bx bx-receipt"></i> View
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-slate-400">-</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     @if ($item->status === 'pending')

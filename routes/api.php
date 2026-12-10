@@ -101,5 +101,6 @@ Route::group(['prefix' => 'V2'], function () {
         Route::get('get-eco-water-campuses', [HomeController::class, 'getEcoWaterCampuses']);
         Route::post('verify-mandate-otp', [PaymentController::class, 'verifyMandateOtp']);
         Route::post('resend-mandate-otp', [PaymentController::class, 'resendMandateOtp']);
+        Route::get('get-mdandate-partners',[HomeController::class, 'getMandatePartners']);
     });
 });

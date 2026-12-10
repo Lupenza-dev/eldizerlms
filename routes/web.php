@@ -20,6 +20,7 @@ use App\Http\Controllers\Management\AppController;
 use App\Http\Controllers\Management\AssignmentController;
 use App\Http\Controllers\Management\BenefeciariesController;
 use App\Http\Controllers\Management\DeviceController;
+use App\Http\Controllers\Management\MandatePartnerController;
 use App\Http\Controllers\Management\HospitalController;
 use App\Http\Controllers\Management\MenuController;
 use App\Http\Controllers\Management\ProfessionalController;
@@ -116,7 +117,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('settings', function () {
         return view('settings.index');
     })
-        ->middleware('permission:manage devices|manage universities|manage hospitals|manage beneficiaries|manage loan products|manage menus')
+        ->middleware('permission:manage devices|manage universities|manage hospitals|manage beneficiaries|manage loan products|manage menus|manage mandate partners')
         ->name('settings.index');
 
     ######menu management routes
@@ -146,6 +147,18 @@ Route::group(['middleware' => 'auth'], function () {
             Route::put('/{loanProduct}',        [LoanProductController::class, 'update'])->name('update');
             Route::post('/{loanProduct}/status', [LoanProductController::class, 'toggleStatus'])->name('status');
             Route::delete('/{loanProduct}',     [LoanProductController::class, 'destroy'])->name('destroy');
+        });
+
+    ######mandate partner routes
+    Route::middleware('permission:manage mandate partners')
+        ->prefix('settings/mandate-partners')
+        ->name('mandate-partners.')
+        ->group(function () {
+            Route::get('/',                         [MandatePartnerController::class, 'index'])->name('index');
+            Route::post('/',                        [MandatePartnerController::class, 'store'])->middleware('permission:create mandate partners')->name('store');
+            Route::put('/{mandatePartner}',         [MandatePartnerController::class, 'update'])->middleware('permission:edit mandate partners')->name('update');
+            Route::post('/{mandatePartner}/status', [MandatePartnerController::class, 'toggleStatus'])->middleware('permission:change mandate partners status')->name('status');
+            Route::delete('/{mandatePartner}',      [MandatePartnerController::class, 'destroy'])->middleware('permission:delete mandate partners')->name('destroy');
         });
 
 
