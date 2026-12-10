@@ -12,6 +12,7 @@ use Hash;
 use App\Http\Resources\UserResource;
 use Carbon\Carbon;
 use App\Jobs\SendEmailJob;
+use App\Services\OtpService;
 use Str;
 use Log;
 
@@ -40,7 +41,26 @@ class AuthController extends Controller
         $expo_push_token =$request->expo_push_token ?? null;
         if (Auth::attempt(['email' => $user_request['email'], 'password' => $user_request['password']])) {
             $user = User::find(Auth()->user()->id);
-            if ($user->active == 1) { 
+            if ($user->active == 1) {
+                if (!$user->email_verified_at) {
+                    Auth::logout();
+                    $otpService = app(OtpService::class);
+                    // Respect the resend cooldown so repeated login taps don't spam emails.
+                    $otp_sent = $otpService->cooldownRemaining($user) === 0
+                        ? $otpService->send($user)
+                        : true;
+
+                    return response()->json([
+                        'success'               =>false,
+                        'requires_verification' =>true,
+                        'otp_sent'              =>$otp_sent,
+                        'email'                 =>$user->email,
+                        'error_message'         =>$otp_sent
+                            ? 'Your account is not verified. A verification code has been sent to your email'
+                            : 'Your account is not verified. We could not send the verification code, please request a new one',
+                    ],403);
+                }
+
                 if ($expo_push_token) {
                     $user->device_token =$expo_push_token;
                     $user->save();

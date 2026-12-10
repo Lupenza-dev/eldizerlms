@@ -64,6 +64,8 @@ Route::group(['prefix' => 'V2'], function () {
     // Public routes
     Route::post('user-authentication', [AuthController::class, 'userLogin']);
     Route::post('user-registration', [RegistrationController::class, 'registerUser']);
+    Route::post('verify-registration-otp', [RegistrationController::class, 'verifyRegistrationOtp'])->middleware('throttle:10,1');
+    Route::post('resend-registration-otp', [RegistrationController::class, 'resendRegistrationOtp'])->middleware('throttle:5,1');
     Route::post('user-registration-address', [RegistrationController::class, 'registerUserAddress']);
     Route::post('user-registration-college', [RegistrationController::class, 'registerUserCollege']);
     Route::post('user-registration-image', [RegistrationController::class, 'registerUserImage']);

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Mobile\V2;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CustomerResource;
+use App\Http\Resources\UserResource;
+use App\Services\OtpService;
 use App\Models\Management\Customer;
 use App\Models\Management\Student;
 use App\Models\User;
@@ -21,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 
 class RegistrationController extends Controller
 {
-    public function registerUser(Request $request){
+    public function registerUser(Request $request, OtpService $otpService){
         $validator = Validator::make(
             $request->all(), [
                 'first_name'       =>'required',
@@ -46,7 +48,7 @@ class RegistrationController extends Controller
         $valid = $validator->valid();
         $expo_push_token =$request->expo_push_token;
         try {
-            DB::transaction(function() use ($valid,$expo_push_token){
+            $user = DB::transaction(function() use ($valid,$expo_push_token){
             $customer_obj =Customer::create([
                 'first_name'   =>$valid['first_name'],
                 'middle_name'  =>$valid['middle_name'],
@@ -71,19 +73,118 @@ class RegistrationController extends Controller
             ]);
     
             $user->assignRole('Customer');
+
+            return $user;
             });
         } catch (\Exception $e) {
-            Log::debug($e->getMessage());
-            return $e->getMessage();
+            Log::error($e->getMessage());
+            return response()->json([
+                'success' => false,
+                'error_message' => 'Registration failed, please try again',
+            ], 500);
         }
 
+        $otp_sent = $otpService->send($user);
 
         return response()->json([
             'success' =>true,
-            'message' =>'Registration Done Success Fully',
+            'message' =>$otp_sent
+                ? 'Registration Done Success Fully. A verification code has been sent to your email'
+                : 'Registration Done Success Fully. We could not send the verification code, please request a new one',
+            'requires_verification' =>true,
+            'otp_sent' =>$otp_sent,
+            'email'    =>$user->email,
            ],200
         );
 
+    }
+
+    public function verifyRegistrationOtp(Request $request, OtpService $otpService){
+        $validator = Validator::make(
+            $request->all(), [
+                'email' =>'required|email',
+                'otp'   =>'required|digits:'.OtpService::LENGTH,
+            ]
+        );
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'error_message' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if ($user && $user->email_verified_at) {
+            return response()->json([
+                'success' => false,
+                'error_message' => 'Account already verified, please login',
+            ], 422);
+        }
+
+        if (!$user || !$otpService->verify($user, (string) $request->otp)) {
+            return response()->json([
+                'success' => false,
+                'error_message' => 'Invalid or expired verification code',
+            ], 422);
+        }
+
+        $user->email_verified_at = Carbon::now();
+        if ($request->expo_push_token) {
+            $user->device_token = $request->expo_push_token;
+        }
+        $user->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Account verified successfully',
+            'data'    => new UserResource($user),
+            'token'   => $user->createToken($user->email)->accessToken,
+        ], 200);
+    }
+
+    public function resendRegistrationOtp(Request $request, OtpService $otpService){
+        $validator = Validator::make(
+            $request->all(), [
+                'email' =>'required|email',
+            ]
+        );
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'error_message' => $validator->errors(),
+            ], 422);
+        }
+
+        $user = User::where('email', $request->email)->first();
+
+        if ($user && $user->email_verified_at) {
+            return response()->json([
+                'success' => false,
+                'error_message' => 'Account already verified, please login',
+            ], 422);
+        }
+
+        if ($user) {
+            $wait = $otpService->cooldownRemaining($user);
+            if ($wait > 0) {
+                return response()->json([
+                    'success' => false,
+                    'error_message' => 'Please wait '.$wait.' seconds before requesting a new code',
+                    'retry_after' => $wait,
+                ], 429);
+            }
+
+            $otpService->send($user);
+        }
+
+        // Same response whether or not the email exists, to avoid account enumeration.
+        return response()->json([
+            'success' => true,
+            'message' => 'If the account exists, a new verification code has been sent to your email',
+        ], 200);
     }
 
     public function registerUserAddress(Request $request){
