@@ -54,6 +54,9 @@ class LoanContractController extends Controller
             ->when($filter, function ($query) {
                 $query->whereIn('college_id', getCollegeIds());
             })
+            ->when($filter, function ($query) {
+                $query->whereHas('loan_approval', fn ($q) => $q->where('agent_id', Auth::id()));
+            })
             ->get();
         $universities = College::latest()->get();
         $hospitals = Hospital::latest()->get();
