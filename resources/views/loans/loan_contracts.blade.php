@@ -125,6 +125,16 @@
                             <option value="3" {{ ($requests['loan_type'] ?? null) == 3 ? 'selected' : '' }}>Eco Water</option>
                         </select>
                     </div>
+
+                    <select name="agent_id" class="form-control rounded-lg text-sm">
+                        <option value="">All Agents</option>
+                        @foreach ($agents as $item)
+                            <option value="{{ $item->id }}"
+                                {{ ($requests['agent_id'] ?? null) == $item->id ? 'selected' : '' }}>
+                                {{ $item->name }}
+                            </option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="flex justify-end gap-2 mt-4 pt-4 border-t border-slate-200">
                     <button formaction="{{ route('loan.contracts') }}" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors">

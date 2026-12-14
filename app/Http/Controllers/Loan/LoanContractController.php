@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Loan;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Loan\LoanContract;
+use App\Models\Management\Agent;
 use App\Models\Management\College;
 use App\Models\Management\Hospital;
+use App\Models\User;
 use App\Traits\LoanTrait;
 use Illuminate\Support\Facades\Auth;
 
@@ -44,13 +46,21 @@ class LoanContractController extends Controller
                     $q->where('bank_name', $requests['bank']);
                 });
             })
+            ->when($requests['agent_id'] ?? null, function ($query) use ($requests) {
+                $query->whereHas('loan_approval', function ($q) use ($requests) {
+                    $q->where('agent_id', $requests['agent_id']);
+                });
+            })
             ->when($filter, function ($query) {
                 $query->whereIn('college_id', getCollegeIds());
             })
             ->get();
         $universities = College::latest()->get();
         $hospitals = Hospital::latest()->get();
-        return view('loans.loan_contracts', compact('contracts', 'universities', 'hospitals', 'requests'));
+        $agents = User::whereHas('roles', function ($query) {
+            $query->where('name', 'Agent');
+        })->latest()->get();
+        return view('loans.loan_contracts', compact('contracts', 'universities', 'hospitals', 'requests', 'agents'));
     }
 
     private function hasStudentFilters($requests)
@@ -92,6 +102,10 @@ class LoanContractController extends Controller
             ->when($requests['bank'] ?? null, function ($query) use ($requests) {
                 $query->whereHas('loan_application.customer_bank_detail', function ($q) use ($requests) {
                     $q->where('bank_name', $requests['bank']);
+                });
+            })->when($requests['agent_id'] ?? null, function ($query) use ($requests) {
+                $query->whereHas('loan_approval', function ($q) use ($requests) {
+                    $q->where('agent_id', $requests['agent_id']);
                 });
             })
             ->when($filter, function ($query) {
