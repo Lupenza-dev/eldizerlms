@@ -60,7 +60,9 @@ class LoanApplicationController extends Controller
             ->when($requests, function ($query) use ($requests) {
                 $query->withfilters($requests);
             })
-            ->when($filter, fn ($query) => $query->where('loan_type', 2)) // Agents only see Pay Later
+            ->when($filter, function ($query) {
+                $query->whereHas('loan_approval', fn ($q) => $q->where('agent_id', Auth::id()));
+            })
             ->latest()
             ->get();
 
