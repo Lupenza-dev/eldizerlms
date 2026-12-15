@@ -100,6 +100,16 @@
                             <option value="2" {{ ($requests['customer_type'] ?? null) == 2 ? 'selected' : '' }}>Intern</option>
                         </select>
                     </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Bank</label>
+                        <select name="bank" class="form-control rounded-lg text-sm">
+                            <option value="">Choose Bank</option>
+                            <option value="NMB">NMB</option>
+                            <option value="CRDB">CRDB</option>
+                        </select>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Loan Product</label>
                         <select name="loan_type" class="form-control rounded-lg text-sm">
