@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             DeviceCategory::class,
-            RoleSeeder::class,
+            // RoleSeeder::class,
             PermissionSeeder::class,
             MenuSeeder::class,
             ZanzibarRegionSeeder::class,

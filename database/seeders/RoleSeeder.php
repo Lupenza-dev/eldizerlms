@@ -58,6 +58,15 @@ class RoleSeeder extends Seeder
                     'created_at' => '2024-03-27 03:04:00',
                     'updated_at' => '2024-03-27 03:04:00',
                 ),
+
+                5 => 
+                array(
+                    'id' => 6,
+                    'name' => "Consultant",
+                    'guard_name' => "web",
+                    'created_at' => '2024-03-27 03:04:00',
+                    'updated_at' => '2024-03-27 03:04:00',
+                ),
            
             ));
 
