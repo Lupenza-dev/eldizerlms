@@ -52,7 +52,7 @@ Route::get('fixPlan',[HomeController::class,'fixEndDate']);
 Route::group(['middleware' => 'auth'], function () {
     Route::get('logout', [LoginController::class, 'logout'])->name('logout');
     Route::get('dashboard', [DashboardController::class, 'index'])->middleware('permission:view dashboard')->name('dashboard');
-    Route::get('admin/dashboard', [DashboardController::class, 'adminDashboardForm'])->middleware(['permission:view dashboard', 'role:Admin|Super Admin|Internal User'])->name('admin.dashboard');
+    Route::get('admin/dashboard', [DashboardController::class, 'adminDashboardForm'])->middleware(['permission:view dashboard', 'role:Admin|Super Admin|Internal User|Consultant'])->name('admin.dashboard');
     Route::post('dashboard/data', [DashboardController::class, 'dashboardData'])->name('dashboard.data');
     Route::get('change/password', [LoginController::class, 'changePassword'])->name('change.password');
     Route::post('password/change', [LoginController::class, 'passwordChange'])->name('password.change');
