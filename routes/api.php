@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Mobile\V1\CustomerController;
 use App\Http\Controllers\Api\Mobile\V1\LoanApplicationController;
 use App\Http\Controllers\Api\Mobile\V1\AuthController;
 use App\Http\Controllers\Api\Mobile\V1\HomeController;
+use App\Http\Controllers\Api\Mobile\V2\AppVersionController;
 use App\Http\Controllers\Api\Mobile\V2\NmbController;
 use App\Http\Controllers\Api\Mobile\V2\ProfessionalController;
 use App\Http\Controllers\Api\Mobile\V2\RegistrationController;
@@ -62,6 +63,7 @@ Route::group(['prefix' => 'V1', 'middleware' => 'auth:api'], function () {
 // V2 Routes
 Route::group(['prefix' => 'V2'], function () {
     // Public routes
+    Route::get('app-version', [AppVersionController::class, 'check'])->middleware('throttle:60,1');
     Route::post('user-authentication', [AuthController::class, 'userLogin']);
     Route::post('user-registration', [RegistrationController::class, 'registerUser']);
     Route::post('verify-registration-otp', [RegistrationController::class, 'verifyRegistrationOtp'])->middleware('throttle:10,1');
