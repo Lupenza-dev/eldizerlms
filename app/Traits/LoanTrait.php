@@ -6,9 +6,10 @@ use Rap2hpoutre\FastExcel\FastExcel;
 
 trait LoanTrait
 {
-    public function exportLoanReport($contracts, $customerType = null){
+    public function exportLoanReport($contracts, $customerType = null, $loanType = null){
         ob_start();
-        return (new FastExcel($this->loanGenerator($contracts)))->download('LoanReport.xlsx',function($contract) use ($customerType){
+        $showDevice = $this->showDeviceColumns($loanType);
+        return (new FastExcel($this->loanGenerator($contracts)))->download('LoanReport.xlsx',function($contract) use ($customerType, $showDevice){
 
             // ═══ Common columns (kila customer) ═══
             $row = [
@@ -69,6 +70,15 @@ trait LoanTrait
             'Penalt Amount Paid'  =>$contract?->penalt_amount_paid,
             ];
 
+            // ═══ Device columns (Pay Later tu) ═══
+            if ($showDevice) {
+                $loanColumns += $this->deviceColumns(
+                    $contract->loan_type ?? $contract->loan_application?->loan_type,
+                    $contract->get_device ?? $contract->loan_application?->get_device,
+                    $contract->initial_deposit ?? $contract->loan_application?->initial_deposit
+                );
+            }
+
             // ═══ Chagua columns kulingana na filter ═══
             if ($customerType == 1) {
                 return array_merge($row, $studentColumns, $loanColumns);
@@ -82,6 +92,24 @@ trait LoanTrait
         });
     }
 
+    private function showDeviceColumns($loanTypeFilter): bool
+    {
+        return empty($loanTypeFilter) || (int) $loanTypeFilter === 2;
+    }
+
+    private function deviceColumns($loanType, $device, $initialDeposit): array
+    {
+        $isPayLater = (int) $loanType === 2;
+
+        return [
+            'Device Name'            => $isPayLater ? $device?->name : null,
+            'Device Category'        => $isPayLater ? $device?->device_category?->name : null,
+            'Device Price'           => $isPayLater ? $device?->price : null,
+            'Device Plan (Months)'   => $isPayLater ? $device?->plan : null,
+            'Device Initial Deposit' => $isPayLater ? ($initialDeposit ?: $device?->initial_deposit) : null,
+        ];
+    }
+
     private function loanProductName($loanType)
     {
         return [1 => 'Cash', 2 => 'Pay Later', 3 => 'Eco Water'][$loanType] ?? null;
@@ -93,9 +121,10 @@ trait LoanTrait
         }
     }
 
-    public function exportLoanApplicationReport($loans, $customerType = null){
+    public function exportLoanApplicationReport($loans, $customerType = null, $loanType = null){
         ob_start();
-        return (new FastExcel($this->loanGenerator($loans)))->download('LoanApplicationReport.xlsx',function($loan) use ($customerType){
+        $showDevice = $this->showDeviceColumns($loanType);
+        return (new FastExcel($this->loanGenerator($loans)))->download('LoanApplicationReport.xlsx',function($loan) use ($customerType, $showDevice){
 
             // ═══ Common columns (kila customer) ═══
             $row = [
@@ -148,6 +177,11 @@ trait LoanTrait
             'Status'                  =>$loan->level,
             'Loan Code'               =>$loan->loan_code,
             ];
+
+            // ═══ Device columns (Pay Later tu) ═══
+            if ($showDevice) {
+                $loanColumns += $this->deviceColumns($loan->loan_type, $loan->get_device, $loan->initial_deposit);
+            }
 
             // ═══ Chagua columns kulingana na filter ═══
             if ($customerType == 1) {

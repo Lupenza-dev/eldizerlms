@@ -404,7 +404,8 @@ class LoanApplicationController extends Controller
     {
         $requests  = $request->all();
         $filter    = Auth::user()->hasRole('Agent');
-        $loans = LoanApplication::with('customer', 'customer.student', 'customer.intern.hospital', 'college', 'customer.region', 'customer.district', 'customer.ward', 'customer_bank_detail')
+        $loans = LoanApplication::with('customer', 'customer.student', 'customer.intern.hospital', 'college', 'customer.region', 'customer.district', 'customer.ward', 'customer_bank_detail', 'get_device.device_category')
+            ->with(['get_device' => fn ($q) => $q->withTrashed(), 'get_device.device_category' => fn ($q) => $q->withTrashed()])
             ->where('level', '!=', 'Canceled')
             ->where('level', '!=', 'GRANTED')
             ->where('level', '!=', 'CLOSED')
@@ -426,9 +427,9 @@ class LoanApplicationController extends Controller
             })
             ->when($filter, fn ($query) => $query->where('loan_type', 2)) // Agents only see Pay Later
             ->latest()
-            ->cursor();
+            ->lazy(500);
 
-        return self::exportLoanApplicationReport($loans, $requests['customer_type'] ?? null);
+        return self::exportLoanApplicationReport($loans, $requests['customer_type'] ?? null, $requests['loan_type'] ?? null);
     }
 
     public function profile($uuid)
