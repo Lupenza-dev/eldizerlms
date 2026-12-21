@@ -82,7 +82,8 @@ class LoanContractController extends Controller
     {
         $requests  = $request->all();
         $filter   = Auth::user()->hasRole('Agent') ? true : false;
-        $contracts = LoanContract::with('customer', 'student', 'customer.intern', 'customer.intern.hospital','loan_application','loan_application.customer_bank_detail')
+        $contracts = LoanContract::with('customer', 'student', 'customer.intern', 'customer.intern.hospital','loan_application','loan_application.customer_bank_detail','get_device.device_category','loan_application.get_device.device_category')
+            ->with(['get_device' => fn ($q) => $q->withTrashed(), 'loan_application.get_device' => fn ($q) => $q->withTrashed(), 'get_device.device_category' => fn ($q) => $q->withTrashed(), 'loan_application.get_device.device_category' => fn ($q) => $q->withTrashed()])
             ->orderBy('start_date', 'DESC')
             ->when($requests, function ($query) use ($requests) {
                 $query->withfilters($requests);
@@ -114,8 +115,8 @@ class LoanContractController extends Controller
             ->when($filter, function ($query) {
                 $query->whereIn('college_id', getCollegeIds());
             })
-            ->cursor();
+            ->lazy(500);
 
-        return self::exportLoanReport($contracts, $requests['customer_type'] ?? null);
+        return self::exportLoanReport($contracts, $requests['customer_type'] ?? null, $requests['loan_type'] ?? null);
     }
 }
