@@ -83,7 +83,7 @@ class LoanContract extends Model
         
     $start_date        =$request['loan_start_date'] ?? null;
     $end_date          =$request['loan_end_date'] ?? null;
-    $contract_status   =$request['contract_status'] ?? null;
+    $contract_status   =$request['contract_status'] ?? $request['loan_status'] ?? null;
     $college_id        =$request['college_id'] ?? null;
     $past_due_days     =$request['past_due_days'] ?? null;
     $contract_code     =$request['contract_code'] ?? null;
