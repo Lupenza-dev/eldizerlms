@@ -62,10 +62,10 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Status</label>
-                        <select name="loan_status" class="form-control rounded-lg text-sm">
+                        <select name="contract_status" class="form-control rounded-lg text-sm">
                             <option value="">Choose Status</option>
-                            <option value="GRANTED">GRANTED</option>
-                            <option value="CLOSED">CLOSED</option>
+                            <option value="GRANTED" {{ ($requests['contract_status'] ?? $requests['loan_status'] ?? null) == 'GRANTED' ? 'selected' : '' }}>GRANTED</option>
+                            <option value="CLOSED" {{ ($requests['contract_status'] ?? $requests['loan_status'] ?? null) == 'CLOSED' ? 'selected' : '' }}>CLOSED</option>
                         </select>
                     </div>
                 </div>
